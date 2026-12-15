@@ -1,15 +1,15 @@
-﻿(function () {
+(function () {
   'use strict';
 
   const DB = window.FlagshipDB;
 
   const STATUS_META = {
-    new: { label: 'РќРѕРІР°СЏ Р·Р°СЏРІРєР°', cls: 'st-new' },
-    pending: { label: 'Р–РґС‘С‚ РѕРїР»Р°С‚Сѓ', cls: 'st-pending' },
-    confirmed: { label: 'РџРѕРґС‚РІРµСЂР¶РґРµРЅР°', cls: 'st-confirmed' },
-    active: { label: 'РђРєС‚РёРІРЅР° / Р—Р°РµР·Рґ', cls: 'st-active' },
-    completed: { label: 'Р—Р°РІРµСЂС€РµРЅР°', cls: 'st-completed' },
-    cancelled: { label: 'РћС‚РјРµРЅРµРЅР°', cls: 'st-cancelled' }
+    new: { label: 'Новая заявка', cls: 'st-new' },
+    pending: { label: 'Ждёт оплату', cls: 'st-pending' },
+    confirmed: { label: 'Подтверждена', cls: 'st-confirmed' },
+    active: { label: 'Активна / Заезд', cls: 'st-active' },
+    completed: { label: 'Завершена', cls: 'st-completed' },
+    cancelled: { label: 'Отменена', cls: 'st-cancelled' }
   };
 
   function addDaysStr(offset) {
@@ -26,7 +26,7 @@
   }
 
   function fmtMoney(v) {
-    return `${Math.round(v).toLocaleString('ru-RU')} в‚Ѕ`;
+    return `${Math.round(v).toLocaleString('ru-RU')} ₽`;
   }
 
   function fmtShortDate(iso) {
@@ -104,15 +104,7 @@
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
-  const presetSelect = document.getElementById('presetSelect');
-  presetSelect.value = app.presetId;
-  presetSelect.addEventListener('change', () => {
-    app.presetId = presetSelect.value;
-    app.storeCategory = 'all';
-    app.cabinetBookingId = null;
-    renderCurrentView();
-    toast(`РџРµСЂРµРєР»СЋС‡РµРЅРѕ РЅР° РЅРёС€Сѓ: ${preset().label}`);
-  });
+  // Standalone build (no niche switcher)
 
   // --- Topbar Badges ---
   function updateBadges() {
@@ -138,7 +130,7 @@
     const s = searchStartEl.value;
     const e = searchEndEl.value;
     if (!s || !e || s >= e) {
-      toast('Р”Р°С‚Р° РІС‹РµР·РґР° РґРѕР»Р¶РЅР° Р±С‹С‚СЊ РїРѕР·Р¶Рµ РґР°С‚С‹ Р·Р°РµР·РґР°');
+      toast('Дата выезда должна быть позже даты заезда');
       return;
     }
     app.searchStart = s;
@@ -158,7 +150,7 @@
 
     const days = Math.max(1, diffDays(app.searchStart, app.searchEnd));
     document.getElementById('datesSummary').textContent =
-      `РџРµСЂРёРѕРґ: ${fmtShortDate(app.searchStart)} вЂ” ${fmtShortDate(app.searchEnd)} (${days} ${days === 1 ? p.unitWord : p.unitWordPlural})${days >= 3 ? ' вЂў РЎРєРёРґРєР° 10% РѕС‚ 3 РґРЅРµР№' : ''}`;
+      `Период: ${fmtShortDate(app.searchStart)} — ${fmtShortDate(app.searchEnd)} (${days} ${days === 1 ? p.unitWord : p.unitWordPlural})${days >= 3 ? ' • Скидка 10% от 3 дней' : ''}`;
 
     // Categories
     const catBox = document.getElementById('storeCategories');
@@ -186,9 +178,9 @@
           <div class="unit-cover" style="background:linear-gradient(135deg, ${u.accent || '#1e3a5f'}, #0f172a);">
             ${getCoverSvg(app.presetId)}
             <div class="unit-cover-top">
-              <span class="cat-chip">${u.categoryLabel || p.label} вЂў РґРѕ ${u.capacity} С‡РµР».</span>
+              <span class="cat-chip">${u.categoryLabel || p.label} • до ${u.capacity} чел.</span>
               <span class="avail-chip ${avail ? 'avail-ok' : 'avail-busy'}">
-                ${avail ? 'РЎРІРѕР±РѕРґРЅРѕ РЅР° РІР°С€Рё РґР°С‚С‹' : 'Р—Р°РЅСЏС‚Рѕ РЅР° РІС‹Р±СЂР°РЅРЅС‹Рµ РґР°С‚С‹'}
+                ${avail ? 'Свободно на ваши даты' : 'Занято на выбранные даты'}
               </span>
             </div>
             <div class="unit-cover-bottom">
@@ -204,10 +196,10 @@
             <div class="unit-footer">
               <div class="price-block">
                 <strong>${fmtMoney(finalTotal)}</strong>
-                <span>${fmtMoney(u.pricePerUnit)} / ${p.unitWord}${days >= 3 ? ' (СЃ СѓС‡С‘С‚РѕРј в€’10%)' : ''}</span>
+                <span>${fmtMoney(u.pricePerUnit)} / ${p.unitWord}${days >= 3 ? ' (с учётом −10%)' : ''}</span>
               </div>
               <button type="button" class="btn ${avail ? 'btn-primary' : 'btn-outline'}" data-book-unit="${u.id}">
-                ${avail ? 'Р—Р°Р±СЂРѕРЅРёСЂРѕРІР°С‚СЊ' : 'Р’С‹Р±СЂР°С‚СЊ РґСЂСѓРіРёРµ РґР°С‚С‹'}
+                ${avail ? 'Забронировать' : 'Выбрать другие даты'}
               </button>
             </div>
           </div>
@@ -301,11 +293,11 @@
 
     if (!validRange) {
       errBox.style.display = 'block';
-      errBox.textContent = 'Р’С‹Р±РµСЂРёС‚Рµ РєРѕСЂСЂРµРєС‚РЅС‹Р№ РїРµСЂРёРѕРґ (РґР°С‚Р° РѕРєРѕРЅС‡Р°РЅРёСЏ РґРѕР»Р¶РЅР° Р±С‹С‚СЊ РїРѕР·Р¶Рµ РЅР°С‡Р°Р»Р°).';
+      errBox.textContent = 'Выберите корректный период (дата окончания должна быть позже начала).';
       submitBtn.disabled = true;
     } else if (!avail) {
       errBox.style.display = 'block';
-      errBox.textContent = 'РќР° СЌС‚Рё РґР°С‚С‹ СѓР¶Рµ РµСЃС‚СЊ Р±СЂРѕРЅСЊ РІ Р±Р°Р·Рµ. Р’С‹Р±РµСЂРёС‚Рµ СЃРІРѕР±РѕРґРЅС‹Рµ РґРЅРё (Р±РµР»С‹Рµ РІ РєР°Р»РµРЅРґР°СЂРµ РІС‹С€Рµ).';
+      errBox.textContent = 'На эти даты уже есть бронь в базе. Выберите свободные дни (белые в календаре выше).';
       submitBtn.disabled = true;
     } else {
       errBox.style.display = 'none';
@@ -321,13 +313,13 @@
 
     document.getElementById('bmPriceBox').innerHTML = `
       <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-        <span>${fmtMoney(unit.pricePerUnit)} Г— ${calcDays} ${p.unitWord}</span>
+        <span>${fmtMoney(unit.pricePerUnit)} × ${calcDays} ${p.unitWord}</span>
         <strong>${fmtMoney(baseTotal)}</strong>
       </div>
-      ${discountAmount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--green);margin-bottom:4px;"><span>РЎРєРёРґРєР° 10% (РѕС‚ 3 РґРЅРµР№)</span><strong>в€’${fmtMoney(discountAmount)}</strong></div>` : ''}
-      ${addonsTotal > 0 ? `<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Р”РѕРїРѕР»РЅРёС‚РµР»СЊРЅС‹Рµ СѓСЃР»СѓРіРё</span><strong>+${fmtMoney(addonsTotal)}</strong></div>` : ''}
+      ${discountAmount > 0 ? `<div style="display:flex;justify-content:space-between;color:var(--green);margin-bottom:4px;"><span>Скидка 10% (от 3 дней)</span><strong>−${fmtMoney(discountAmount)}</strong></div>` : ''}
+      ${addonsTotal > 0 ? `<div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span>Дополнительные услуги</span><strong>+${fmtMoney(addonsTotal)}</strong></div>` : ''}
       <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:16px;font-weight:800;">
-        <span>РС‚РѕРіРѕ Рє РѕРїР»Р°С‚Рµ</span>
+        <span>Итого к оплате</span>
         <span style="color:var(--accent);">${fmtMoney(total)}</span>
       </div>
     `;
@@ -400,7 +392,7 @@
       b.code.toLowerCase().includes(q) || b.clientPhone.toLowerCase().includes(q)
     );
     if (!found) {
-      toast('Р‘СЂРѕРЅСЊ РЅРµ РЅР°Р№РґРµРЅР°. РџРѕРїСЂРѕР±СѓР№С‚Рµ РѕРґРёРЅ РёР· РєРѕРґРѕРІ РЅРёР¶Рµ.');
+      toast('Бронь не найдена. Попробуйте один из кодов ниже.');
       return;
     }
     app.cabinetBookingId = found.id;
@@ -428,15 +420,15 @@
     const bk = st.bookings.find(b => b.id === app.cabinetBookingId);
     const details = document.getElementById('cabinetDetails');
     if (!bk) {
-      details.innerHTML = '<h2>РќРµС‚ Р°РєС‚РёРІРЅС‹С… Р±СЂРѕРЅРµР№</h2><p style="color:var(--text-muted);">РћС„РѕСЂРјРёС‚Рµ Р±СЂРѕРЅСЊ РЅР° РІРєР»Р°РґРєРµ В«1. РЎР°Р№С‚В».</p>';
+      details.innerHTML = '<h2>Нет активных броней</h2><p style="color:var(--text-muted);">Оформите бронь на вкладке «1. Сайт».</p>';
       return;
     }
 
     const orderSteps = [
-      { key: 'new', label: '1. РЎРѕР·РґР°РЅР°' },
-      { key: 'pending', label: '2. РџСЂРµРґРѕРїР»Р°С‚Р°' },
-      { key: 'confirmed', label: '3. РџРѕРґС‚РІРµСЂР¶РґРµРЅР°' },
-      { key: 'active', label: '4. Р—Р°РµР·Рґ / РђРєС‚РёРІРЅР°' }
+      { key: 'new', label: '1. Создана' },
+      { key: 'pending', label: '2. Предоплата' },
+      { key: 'confirmed', label: '3. Подтверждена' },
+      { key: 'active', label: '4. Заезд / Активна' }
     ];
     const rank = { new: 0, pending: 1, confirmed: 2, active: 3, completed: 4, cancelled: -1 };
     const curRank = rank[bk.status] ?? 0;
@@ -446,15 +438,15 @@
 
     details.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
-        <h2>Р‘СЂРѕРЅСЊ ${bk.code} вЂ” ${bk.unitName}</h2>
+        <h2>Бронь ${bk.code} — ${bk.unitName}</h2>
         <span class="chess-bar ${stMeta.cls}" style="cursor:default;">${stMeta.label}</span>
       </div>
       <div style="font-size:13.5px;color:var(--text-muted);">
-        Р”Р°С‚С‹: <strong>${bk.startDate} в†’ ${bk.endDate}</strong> вЂў РљР»РёРµРЅС‚: <strong>${bk.clientName}</strong> (${bk.clientPhone})
+        Даты: <strong>${bk.startDate} → ${bk.endDate}</strong> • Клиент: <strong>${bk.clientName}</strong> (${bk.clientPhone})
       </div>
 
       ${bk.status === 'cancelled'
-        ? `<div style="margin:14px 0;padding:12px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600;">Р­С‚Р° Р±СЂРѕРЅСЊ РѕС‚РјРµРЅРµРЅР°. Р”Р°С‚С‹ СЃРЅРѕРІР° СЃРІРѕР±РѕРґРЅС‹ РЅР° СЃР°Р№С‚Рµ.</div>`
+        ? `<div style="margin:14px 0;padding:12px;border-radius:10px;background:var(--red-soft);color:var(--red);font-size:13px;font-weight:600;">Эта бронь отменена. Даты снова свободны на сайте.</div>`
         : `<div class="stepper">${orderSteps.map((s, idx) => `
             <div class="step-item ${idx < curRank ? 'done' : idx === curRank ? 'current' : ''}">${s.label}</div>
           `).join('')}</div>`
@@ -462,28 +454,28 @@
 
       <div class="pass-box">
         <div style="flex:1;min-width:200px;">
-          <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;">Р­Р»РµРєС‚СЂРѕРЅРЅС‹Р№ РїСЂРѕРїСѓСЃРє Рё РїСЂР°РІРёР»Р°</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;">Электронный пропуск и правила</div>
           <div style="font-size:13.5px;margin-bottom:8px;">${p.checkinRules}</div>
           <div style="font-size:14px;">
-            РС‚РѕРіРѕ: <strong>${fmtMoney(bk.totalPrice)}</strong> вЂў
-            РџСЂРµРґРѕРїР»Р°С‚Р°: <strong style="color:${bk.prepaymentPaid ? 'var(--green)' : 'var(--amber)'};">${bk.prepaymentPaid ? 'РћРїР»Р°С‡РµРЅР° вњ“' : 'РћР¶РёРґР°РµС‚СЃСЏ'}</strong>
+            Итого: <strong>${fmtMoney(bk.totalPrice)}</strong> •
+            Предоплата: <strong style="color:${bk.prepaymentPaid ? 'var(--green)' : 'var(--amber)'};">${bk.prepaymentPaid ? 'Оплачена ✓' : 'Ожидается'}</strong>
           </div>
         </div>
         <div class="qr-box">${makeQrSvg(bk.code)}</div>
       </div>
 
       <div style="margin-bottom:16px;">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">РЎРѕСЃС‚Р°РІ Р±СЂРѕРЅРё:</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Состав брони:</div>
         <div style="font-size:13px;color:var(--text-sec);line-height:1.7;">
-          вЂў Р‘Р°Р·РѕРІР°СЏ Р°СЂРµРЅРґР°: <strong>${fmtMoney(bk.baseTotal)}</strong><br/>
-          ${bk.addons.map(a => `вЂў Р”РѕРїСѓСЃР»СѓРіР°: ${a.name} вЂ” <strong>+${fmtMoney(a.price)}</strong><br/>`).join('')}
-          ${bk.discountAmount > 0 ? `вЂў РЎРєРёРґРєР°: <strong style="color:var(--green);">в€’${fmtMoney(bk.discountAmount)}</strong><br/>` : ''}
+          • Базовая аренда: <strong>${fmtMoney(bk.baseTotal)}</strong><br/>
+          ${bk.addons.map(a => `• Допуслуга: ${a.name} — <strong>+${fmtMoney(a.price)}</strong><br/>`).join('')}
+          ${bk.discountAmount > 0 ? `• Скидка: <strong style="color:var(--green);">−${fmtMoney(bk.discountAmount)}</strong><br/>` : ''}
         </div>
       </div>
 
       ${bk.status !== 'cancelled' && availableAddons.length > 0 ? `
         <div style="border-top:1px solid var(--border);padding-top:14px;margin-bottom:14px;">
-          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Р”РѕРєСѓРїРёС‚СЊ Рє Р·Р°РµР·РґСѓ РІ 1 РєР»РёРє (СЃСЂР°Р·Сѓ РѕР±РЅРѕРІРёС‚СЃСЏ РІ CRM):</div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Докупить к заезду в 1 клик (сразу обновится в CRM):</div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             ${availableAddons.map(a => `
               <button type="button" class="btn btn-outline btn-sm" data-upsell-addon="${a.id}">+ ${a.name} (${fmtMoney(a.price)})</button>
@@ -494,7 +486,7 @@
 
       ${bk.status !== 'cancelled' ? `
         <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:14px;">
-          <button type="button" class="btn btn-danger btn-sm" id="cabCancelBtn">РћС‚РјРµРЅРёС‚СЊ Р±СЂРѕРЅСЊ</button>
+          <button type="button" class="btn btn-danger btn-sm" id="cabCancelBtn">Отменить бронь</button>
         </div>
       ` : ''}
     `;
@@ -504,7 +496,7 @@
         const addon = p.addons.find(a => a.id === btn.dataset.upsellAddon);
         if (!addon) return;
         DB.addAddonToBooking(app.presetId, bk.id, addon);
-        toast(`Р”РѕР±Р°РІР»РµРЅРѕ РІ Р±СЂРѕРЅСЊ ${bk.code}: ${addon.name}`);
+        toast(`Добавлено в бронь ${bk.code}: ${addon.name}`);
         renderCabinet();
       });
     });
@@ -512,8 +504,8 @@
     const cancelBtn = document.getElementById('cabCancelBtn');
     if (cancelBtn) {
       cancelBtn.addEventListener('click', () => {
-        DB.updateBooking(app.presetId, bk.id, { status: 'cancelled' }, `РљР»РёРµРЅС‚ РѕС‚РјРµРЅРёР» Р±СЂРѕРЅСЊ ${bk.code} РёР· Р›Рљ`);
-        toast(`Р‘СЂРѕРЅСЊ ${bk.code} РѕС‚РјРµРЅРµРЅР° вЂ” РґР°С‚С‹ РѕСЃРІРѕР±РѕР¶РґРµРЅС‹`);
+        DB.updateBooking(app.presetId, bk.id, { status: 'cancelled' }, `Клиент отменил бронь ${bk.code} из ЛК`);
+        toast(`Бронь ${bk.code} отменена — даты освобождены`);
         updateBadges();
         renderCabinet();
       });
@@ -534,7 +526,7 @@
 
   document.getElementById('exportCsvBtn').addEventListener('click', () => {
     DB.exportBookingsCSV(app.presetId);
-    toast('Р¤Р°Р№Р» Excel (CSV) СЃРєР°С‡Р°РЅ');
+    toast('Файл Excel (CSV) скачан');
   });
 
   document.getElementById('resetDemoBtn').addEventListener('click', () => {
@@ -542,7 +534,7 @@
     app.cabinetBookingId = null;
     updateBadges();
     renderCrm();
-    toast('Р”РµРјРѕ-Р±Р°Р·Р° СЃР±СЂРѕС€РµРЅР° Рє РёСЃС…РѕРґРЅС‹Рј РґР°РЅРЅС‹Рј');
+    toast('Демо-база сброшена к исходным данным');
   });
 
   function renderCrm() {
@@ -566,24 +558,24 @@
 
     document.getElementById('kpiGrid').innerHTML = `
       <div class="kpi-card">
-        <div class="kpi-label">Р’С‹СЂСѓС‡РєР° РІ Р°РєС‚РёРІРЅС‹С… Р±СЂРѕРЅСЏС…</div>
+        <div class="kpi-label">Выручка в активных бронях</div>
         <div class="kpi-val">${fmtMoney(revenue)}</div>
-        <div class="kpi-sub">РЎСЂРµРґРЅРёР№ С‡РµРє: ${activeBookings.length ? fmtMoney(revenue / activeBookings.length) : '0 в‚Ѕ'}</div>
+        <div class="kpi-sub">Средний чек: ${activeBookings.length ? fmtMoney(revenue / activeBookings.length) : '0 ₽'}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Р’СЃРµРіРѕ Р°РєС‚РёРІРЅС‹С… Р±СЂРѕРЅРµР№</div>
+        <div class="kpi-label">Всего активных броней</div>
         <div class="kpi-val">${activeBookings.length}</div>
-        <div class="kpi-sub" style="color:var(--amber);">РќРѕРІС‹С… РЅРµСЂР°Р·РѕР±СЂР°РЅРЅС‹С…: ${st.bookings.filter(b => b.status === 'new').length}</div>
+        <div class="kpi-sub" style="color:var(--amber);">Новых неразобранных: ${st.bookings.filter(b => b.status === 'new').length}</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Р—Р°РіСЂСѓР·РєР° РЅР° 14 РґРЅРµР№</div>
+        <div class="kpi-label">Загрузка на 14 дней</div>
         <div class="kpi-val">${occupancy}%</div>
-        <div class="kpi-sub" style="color:var(--accent);">${bookedSlots} РёР· ${totalSlots} СЃР»РѕС‚РѕРІ Р·Р°РЅСЏС‚Рѕ</div>
+        <div class="kpi-sub" style="color:var(--accent);">${bookedSlots} из ${totalSlots} слотов занято</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Р­РєРѕРЅРѕРјРёСЏ РЅР° РєРѕРјРёСЃСЃРёСЏС… (СЃРІРѕР№ СЃР°Р№С‚)</div>
+        <div class="kpi-label">Экономия на комиссиях (свой сайт)</div>
         <div class="kpi-val" style="color:var(--green);">+${fmtMoney(savedOta)}</div>
-        <div class="kpi-sub">vs 15% Р°РіСЂРµРіР°С‚РѕСЂС‹ (РёР»Рё ${fmtMoney(savedTravelLine)} vs 4% TL)</div>
+        <div class="kpi-sub">vs 15% агрегаторы (или ${fmtMoney(savedTravelLine)} vs 4% TL)</div>
       </div>
     `;
 
@@ -597,7 +589,7 @@
     const days = [];
     for (let i = 0; i < 14; i++) days.push(addDaysStr(i));
 
-    let html = `<table class="chess-table"><thead><tr><th class="unit-col">РћР±СЉРµРєС‚</th>`;
+    let html = `<table class="chess-table"><thead><tr><th class="unit-col">Объект</th>`;
     days.forEach(d => { html += `<th>${fmtShortDate(d)}</th>`; });
     html += `</tr></thead><tbody>`;
 
@@ -611,10 +603,10 @@
           let span = 1;
           while (i + span < days.length && days[i + span] < bk.endDate) span++;
           const meta = STATUS_META[bk.status] || STATUS_META.new;
-          html += `<td colspan="${span}"><span class="chess-bar ${meta.cls}" data-open-bk="${bk.id}">${bk.code} вЂў ${bk.clientName.split(' ')[0]} (${fmtMoney(bk.totalPrice)})</span></td>`;
+          html += `<td colspan="${span}"><span class="chess-bar ${meta.cls}" data-open-bk="${bk.id}">${bk.code} • ${bk.clientName.split(' ')[0]} (${fmtMoney(bk.totalPrice)})</span></td>`;
           i += span;
         } else {
-          html += `<td class="chess-cell-empty" data-quick-unit="${u.id}" data-quick-day="${day}" title="РЎРѕР·РґР°С‚СЊ Р±СЂРѕРЅСЊ СЃ ${fmtShortDate(day)}">+</td>`;
+          html += `<td class="chess-cell-empty" data-quick-unit="${u.id}" data-quick-day="${day}" title="Создать бронь с ${fmtShortDate(day)}">+</td>`;
           i++;
         }
       }
@@ -640,10 +632,10 @@
 
   function renderKanban(st) {
     const cols = [
-      { key: 'new', title: 'РќРѕРІС‹Рµ Р·Р°СЏРІРєРё' },
-      { key: 'pending', title: 'РћР¶РёРґР°СЋС‚ РѕРїР»Р°С‚Сѓ' },
-      { key: 'confirmed', title: 'РџРѕРґС‚РІРµСЂР¶РґРµРЅС‹' },
-      { key: 'active', title: 'РђРєС‚РёРІРЅС‹Рµ / Р—Р°РІРµСЂС€РµРЅС‹' }
+      { key: 'new', title: 'Новые заявки' },
+      { key: 'pending', title: 'Ожидают оплату' },
+      { key: 'confirmed', title: 'Подтверждены' },
+      { key: 'active', title: 'Активные / Завершены' }
     ];
 
     const grid = document.getElementById('kanbanGrid');
@@ -658,19 +650,19 @@
             <span style="color:var(--text-muted);">${items.length}</span>
           </div>
           <div class="kanban-cards">
-            ${items.length === 0 ? '<div style="font-size:12px;color:var(--text-dim);padding:10px 4px;">РџСѓСЃС‚Рѕ</div>' : items.map(b => `
+            ${items.length === 0 ? '<div style="font-size:12px;color:var(--text-dim);padding:10px 4px;">Пусто</div>' : items.map(b => `
               <div class="bk-card">
                 <div class="bk-card-top">
                   <span class="bk-code">${b.code}</span>
                   <strong>${fmtMoney(b.totalPrice)}</strong>
                 </div>
                 <div class="bk-title">${b.unitName}</div>
-                <div class="bk-meta">${b.startDate} в†’ ${b.endDate}<br/>${b.clientName} вЂў ${b.clientPhone}</div>
+                <div class="bk-meta">${b.startDate} → ${b.endDate}<br/>${b.clientName} • ${b.clientPhone}</div>
                 <div class="bk-actions">
-                  ${b.status === 'new' ? `<button class="btn btn-primary btn-sm" data-move="${b.id}:confirmed">РџРѕРґС‚РІРµСЂРґРёС‚СЊ</button>` : ''}
-                  ${b.status === 'pending' ? `<button class="btn btn-green btn-sm" data-move="${b.id}:confirmed">РћРїР»Р°С‡РµРЅРѕ вњ“</button>` : ''}
-                  ${b.status === 'confirmed' ? `<button class="btn btn-green btn-sm" data-move="${b.id}:active">Р—Р°РµР·Рґ / Р’С‹РґР°РЅ</button>` : ''}
-                  <button class="btn btn-outline btn-sm" data-open-bk="${b.id}">Р”РµС‚Р°Р»Рё</button>
+                  ${b.status === 'new' ? `<button class="btn btn-primary btn-sm" data-move="${b.id}:confirmed">Подтвердить</button>` : ''}
+                  ${b.status === 'pending' ? `<button class="btn btn-green btn-sm" data-move="${b.id}:confirmed">Оплачено ✓</button>` : ''}
+                  ${b.status === 'confirmed' ? `<button class="btn btn-green btn-sm" data-move="${b.id}:active">Заезд / Выдан</button>` : ''}
+                  <button class="btn btn-outline btn-sm" data-open-bk="${b.id}">Детали</button>
                 </div>
               </div>
             `).join('')}
@@ -684,10 +676,10 @@
         const [id, nextStatus] = btn.dataset.move.split(':');
         const patch = { status: nextStatus };
         if (nextStatus === 'confirmed') patch.prepaymentPaid = true;
-        DB.updateBooking(app.presetId, id, patch, `РЎС‚Р°С‚СѓСЃ Р±СЂРѕРЅРё РёР·РјРµРЅС‘РЅ РЅР° В«${STATUS_META[nextStatus].label}В»`);
+        DB.updateBooking(app.presetId, id, patch, `Статус брони изменён на «${STATUS_META[nextStatus].label}»`);
         updateBadges();
         renderCrm();
-        toast('РЎС‚Р°С‚СѓСЃ РѕР±РЅРѕРІР»С‘РЅ (СЃРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°РЅРѕ СЃ Р›Рљ РєР»РёРµРЅС‚Р°)');
+        toast('Статус обновлён (синхронизировано с ЛК клиента)');
       });
     });
 
@@ -706,12 +698,12 @@
       <div class="inv-row">
         <div>
           <div style="font-weight:700;font-size:14.5px;">${u.name}</div>
-          <div style="font-size:12px;color:var(--text-muted);">${u.areaInfo || ''} вЂў РґРѕ ${u.capacity} С‡РµР». вЂў ${u.active ? 'РћРїСѓР±Р»РёРєРѕРІР°РЅ РЅР° СЃР°Р№С‚Рµ' : 'РЎРєСЂС‹С‚'}</div>
+          <div style="font-size:12px;color:var(--text-muted);">${u.areaInfo || ''} • до ${u.capacity} чел. • ${u.active ? 'Опубликован на сайте' : 'Скрыт'}</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <input type="number" class="input" style="width:110px;padding:6px 9px;" value="${u.pricePerUnit}" data-price-unit="${u.id}" />
-          <button type="button" class="btn btn-outline btn-sm" data-save-price="${u.id}">РЎРѕС…СЂР°РЅРёС‚СЊ</button>
-          <button type="button" class="btn ${u.active ? 'btn-outline' : 'btn-primary'} btn-sm" data-toggle-unit="${u.id}">${u.active ? 'РЎРєСЂС‹С‚СЊ' : 'РџРѕРєР°Р·Р°С‚СЊ'}</button>
+          <button type="button" class="btn btn-outline btn-sm" data-save-price="${u.id}">Сохранить</button>
+          <button type="button" class="btn ${u.active ? 'btn-outline' : 'btn-primary'} btn-sm" data-toggle-unit="${u.id}">${u.active ? 'Скрыть' : 'Показать'}</button>
         </div>
       </div>
     `).join('');
@@ -723,7 +715,7 @@
         if (!val || val < 100) return;
         const unit = st.units.find(x => x.id === id);
         DB.upsertUnit(app.presetId, { id, name: unit.name, pricePerUnit: val });
-        toast(`РќРѕРІР°СЏ С†РµРЅР° ${fmtMoney(val)} СЃСЂР°Р·Сѓ РѕР±РЅРѕРІР»РµРЅР° РЅР° СЃР°Р№С‚Рµ!`);
+        toast(`Новая цена ${fmtMoney(val)} сразу обновлена на сайте!`);
         renderCrm();
       });
     });
@@ -734,7 +726,7 @@
         const unit = st.units.find(x => x.id === id);
         DB.upsertUnit(app.presetId, { id, name: unit.name, pricePerUnit: unit.pricePerUnit, active: !unit.active });
         renderCrm();
-        toast(unit.active ? 'РћР±СЉРµРєС‚ СЃРєСЂС‹С‚ СЃ СЃР°Р№С‚Р°' : 'РћР±СЉРµРєС‚ СЃРЅРѕРІР° РІРёРґРµРЅ РЅР° СЃР°Р№С‚Рµ');
+        toast(unit.active ? 'Объект скрыт с сайта' : 'Объект снова виден на сайте');
       });
     });
   }
@@ -755,7 +747,7 @@
     });
     e.target.reset();
     renderCrm();
-    toast('РќРѕРІС‹Р№ РѕР±СЉРµРєС‚ РґРѕР±Р°РІР»РµРЅ РЅР° СЃР°Р№С‚ Рё РІ С€Р°С…РјР°С‚РєСѓ!');
+    toast('Новый объект добавлен на сайт и в шахматку!');
   });
 
   function renderSettings(st) {
@@ -781,7 +773,7 @@
       botToken: document.getElementById('setBotToken').value.trim(),
       chatId: document.getElementById('setChatId').value.trim()
     });
-    toast('РќР°СЃС‚СЂРѕР№РєРё Supabase Рё Telegram СЃРѕС…СЂР°РЅРµРЅС‹');
+    toast('Настройки Supabase и Telegram сохранены');
   });
 
   // ==================== CRM DETAIL MODAL ====================
@@ -793,40 +785,40 @@
     const st = dbState();
     const b = st.bookings.find(x => x.id === bookingId);
     if (!b) return;
-    document.getElementById('cdTitle').textContent = `Р‘СЂРѕРЅСЊ ${b.code} вЂў ${b.unitName}`;
+    document.getElementById('cdTitle').textContent = `Бронь ${b.code} • ${b.unitName}`;
 
     document.getElementById('cdBody').innerHTML = `
       <div style="font-size:13.5px;line-height:1.7;margin-bottom:14px;">
-        <div><strong>РљР»РёРµРЅС‚:</strong> ${b.clientName} (${b.clientPhone})</div>
-        <div><strong>РџРµСЂРёРѕРґ:</strong> ${b.startDate} в†’ ${b.endDate} (РіРѕСЃС‚РµР№: ${b.guests})</div>
-        <div><strong>РЎСѓРјРјР°:</strong> ${fmtMoney(b.totalPrice)}</div>
-        ${b.clientComment ? `<div><strong>РљРѕРјРјРµРЅС‚Р°СЂРёР№ РіРѕСЃС‚СЏ:</strong> ${b.clientComment}</div>` : ''}
+        <div><strong>Клиент:</strong> ${b.clientName} (${b.clientPhone})</div>
+        <div><strong>Период:</strong> ${b.startDate} → ${b.endDate} (гостей: ${b.guests})</div>
+        <div><strong>Сумма:</strong> ${fmtMoney(b.totalPrice)}</div>
+        ${b.clientComment ? `<div><strong>Комментарий гостя:</strong> ${b.clientComment}</div>` : ''}
       </div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
         <div class="field">
-          <label>РЎС‚Р°С‚СѓСЃ Р±СЂРѕРЅРё</label>
+          <label>Статус брони</label>
           <select id="cdStatus" class="input">
             ${Object.entries(STATUS_META).map(([k, v]) => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${v.label}</option>`).join('')}
           </select>
         </div>
         <div class="field">
-          <label>РџСЂРµРґРѕРїР»Р°С‚Р°</label>
+          <label>Предоплата</label>
           <select id="cdPaid" class="input">
-            <option value="1" ${b.prepaymentPaid ? 'selected' : ''}>РџРѕР»СѓС‡РµРЅР° вњ“</option>
-            <option value="0" ${!b.prepaymentPaid ? 'selected' : ''}>РќРµ РїРѕР»СѓС‡РµРЅР°</option>
+            <option value="1" ${b.prepaymentPaid ? 'selected' : ''}>Получена ✓</option>
+            <option value="0" ${!b.prepaymentPaid ? 'selected' : ''}>Не получена</option>
           </select>
         </div>
       </div>
 
       <div class="field" style="margin-bottom:14px;">
-        <label>Р’РЅСѓС‚СЂРµРЅРЅСЏСЏ Р·Р°РјРµС‚РєР° РјРµРЅРµРґР¶РµСЂР°</label>
+        <label>Внутренняя заметка менеджера</label>
         <textarea id="cdNote" class="input" rows="2">${b.managerNote || ''}</textarea>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="cdSaveBtn" style="flex:1;">РЎРѕС…СЂР°РЅРёС‚СЊ РІ Р‘Р”</button>
-        <button type="button" class="btn btn-outline" id="cdOpenInCab">РћС‚РєСЂС‹С‚СЊ РєР°Рє РєР»РёРµРЅС‚ (Р›Рљ)</button>
+        <button type="button" class="btn btn-primary" id="cdSaveBtn" style="flex:1;">Сохранить в БД</button>
+        <button type="button" class="btn btn-outline" id="cdOpenInCab">Открыть как клиент (ЛК)</button>
       </div>
     `;
 
@@ -834,11 +826,11 @@
       const nextStatus = document.getElementById('cdStatus').value;
       const paid = document.getElementById('cdPaid').value === '1';
       const note = document.getElementById('cdNote').value.trim();
-      DB.updateBooking(app.presetId, b.id, { status: nextStatus, prepaymentPaid: paid, managerNote: note }, `РњРµРЅРµРґР¶РµСЂ РѕР±РЅРѕРІРёР» Р±СЂРѕРЅСЊ ${b.code} (${STATUS_META[nextStatus].label})`);
+      DB.updateBooking(app.presetId, b.id, { status: nextStatus, prepaymentPaid: paid, managerNote: note }, `Менеджер обновил бронь ${b.code} (${STATUS_META[nextStatus].label})`);
       crmDetailModal.classList.remove('open');
       updateBadges();
       renderCrm();
-      toast('РР·РјРµРЅРµРЅРёСЏ СЃРѕС…СЂР°РЅРµРЅС‹ РІ Р‘Р”');
+      toast('Изменения сохранены в БД');
     });
 
     document.getElementById('cdOpenInCab').addEventListener('click', () => {
@@ -859,4 +851,3 @@
 
   renderCurrentView();
 })();
-
