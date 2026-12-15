@@ -1,7 +1,7 @@
 // Persistent Database Layer (LocalStorage Demo DB + Optional Live Supabase PostgreSQL Sync + Telegram Notifications)
 
 window.FlagshipDB = (function () {
-  const STORAGE_PREFIX = 'vibe_flagship_db_v1_';
+  const STORAGE_PREFIX = 'vibe_flagship_db_v3_';
   const SETTINGS_KEY = 'vibe_flagship_settings_v1';
 
   function getSettings() {
