@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Аренда яхт, катеров и прокат техники — онлайн-бронирование и CRM</title>
+  <meta name="description" content="Веб-система для чартера яхт, проката катеров, багги и квадроциклов: календарь, личный кабинет и шахматка выходов." />
+  <link rel="stylesheet" href="styles.css" />
+  <style>:root { --accent: #0284c7; --accent-hover: #0369a1; --accent-soft: #f0f9ff; --accent-border: #bae6fd; }</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-area">
+        <div class="brand-mark" style="background:#0369a1;">MR</div>
+        <div class="brand-text">
+          <strong>Чартер и прокат техники</strong>
+          <span>Витрина + ЛК клиента + CRM-расписание</span>
+        </div>
+      </div>
+
+      <nav class="nav-modes" role="tablist">
+        <button type="button" class="mode-btn active" data-view="store">1. Флот и техника</button>
+        <button type="button" class="mode-btn" data-view="cabinet">2. Личный кабинет</button>
+        <button type="button" class="mode-btn" data-view="crm">
+          3. CRM-расписание
+          <span id="newCountBadge" class="badge-count" style="display:none;">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-store" class="view active">
+      <div class="store-hero">
+        <h1 id="heroTitle">Бронирование яхт, катеров и проката техники</h1>
+        <p id="heroSubtitle">Выберите даты — система покажет свободные суда, багги и квадроциклы, посчитает стоимость и закрепит слот в расписании.</p>
+
+        <div class="search-bar">
+          <div class="field"><label id="lblCheckin" for="searchStart">Дата начала</label><input id="searchStart" type="date" class="input" /></div>
+          <div class="field"><label id="lblCheckout" for="searchEnd">Дата окончания</label><input id="searchEnd" type="date" class="input" /></div>
+          <div class="field">
+            <label id="lblGuests" for="searchGuests">Участников</label>
+            <select id="searchGuests" class="input">
+              <option value="2" selected>До 2</option>
+              <option value="5">До 5</option>
+              <option value="8">До 8</option>
+              <option value="12">До 12</option>
+            </select>
+          </div>
+          <div><button type="button" id="applyDatesBtn" class="btn btn-primary" style="width:100%;">Проверить свободные</button></div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div id="storeCategories" class="pills"></div>
+        <div id="datesSummary" style="font-size:13px;color:var(--text-muted);font-weight:600;"></div>
+      </div>
+
+      <div id="unitsGrid" class="units-grid"></div>
+    </section>
+
+    <section id="view-cabinet" class="view">
+      <div class="cabinet-grid">
+        <div class="card">
+          <h2>Личный кабинет гостя</h2>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
+            Введите код брони или телефон, чтобы увидеть посадочный талон с QR, детали старта и докупить опции (дрон-съёмка, фуршет, гид).
+          </p>
+          <div class="field" style="margin-bottom:10px;"><label for="cabinetSearch">Код брони или телефон</label><input id="cabinetSearch" type="text" class="input" placeholder="Например: YT-9041" /></div>
+          <button type="button" id="cabinetFindBtn" class="btn btn-primary" style="width:100%;">Найти бронь</button>
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Быстрый вход в демо-брони:</div>
+            <div id="quickCodes" class="quick-codes"></div>
+          </div>
+        </div>
+        <div id="cabinetDetails" class="card">
+          <h2>Детали бронирования</h2>
+          <p style="color:var(--text-muted);font-size:14px;">Выберите код брони слева или создайте новую бронь на первой вкладке.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-crm" class="view">
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="crm-tabs">
+        <div class="pills" id="crmSubTabs">
+          <button type="button" class="pill active" data-crm="chess">Шахматка выходов (14 дней)</button>
+          <button type="button" class="pill" data-crm="kanban">Заявки (Kanban)</button>
+          <button type="button" class="pill" data-crm="inventory">Суда, техника и цены (CMS)</button>
+          <button type="button" class="pill" data-crm="settings">БД Supabase и Telegram</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="exportCsvBtn" class="btn btn-outline btn-sm">Экспорт в Excel (CSV)</button>
+          <button type="button" id="resetDemoBtn" class="btn btn-outline btn-sm">Сбросить демо-данные</button>
+        </div>
+      </div>
+
+      <div id="crm-chess">
+        <div class="chess-wrap" id="chessContainer"></div>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Клик по брони открывает управление статусом и предоплатой. Клик по свободной ячейке создаёт ручную бронь.</p>
+      </div>
+      <div id="crm-kanban" style="display:none;"><div id="kanbanGrid" class="kanban-grid"></div></div>
+      <div id="crm-inventory" style="display:none;">
+        <div class="inv-grid">
+          <div class="card"><h2>Управление флотом и парком</h2><div id="inventoryList"></div></div>
+          <div class="card">
+            <h2>Добавить судно или технику</h2>
+            <form id="addUnitForm">
+              <div class="field" style="margin-bottom:10px;"><label>Название</label><input id="newUnitName" class="input" required placeholder="Например: Катер Bayliner 245" /></div>
+              <div class="field" style="margin-bottom:10px;"><label>Категория</label><select id="newUnitCat" class="input"></select></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                <div class="field"><label>Цена (₽)</label><input id="newUnitPrice" type="number" class="input" required value="22000" /></div>
+                <div class="field"><label>Вместимость</label><input id="newUnitCap" type="number" class="input" required value="6" /></div>
+              </div>
+              <div class="field" style="margin-bottom:10px;"><label>Параметры</label><input id="newUnitArea" class="input" placeholder="8 м • музыка • тент" /></div>
+              <div class="field" style="margin-bottom:12px;"><label>Описание</label><textarea id="newUnitDesc" class="input" rows="3"></textarea></div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Добавить на сайт и в шахматку</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div id="crm-settings" style="display:none;">
+        <div class="inv-grid">
+          <div class="card">
+            <h2>Подключение БД (Supabase PostgreSQL) и Telegram</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">При передаче клиенту подключается бесплатная БД Supabase и бот уведомлений в Telegram-чат капитанов/инструкторов.</p>
+            <form id="settingsForm">
+              <div class="field" style="margin-bottom:10px;"><label>Supabase Project URL</label><input id="setSupaUrl" class="input" placeholder="https://xxxx.supabase.co" /></div>
+              <div class="field" style="margin-bottom:10px;"><label>Supabase Anon Key</label><input id="setSupaKey" class="input" placeholder="eyJhbGciOi..." /></div>
+              <div class="field" style="margin-bottom:10px;"><label>Telegram Bot Token</label><input id="setBotToken" class="input" placeholder="123456:ABC-DEF..." /></div>
+              <div class="field" style="margin-bottom:14px;"><label>Telegram Chat ID</label><input id="setChatId" class="input" placeholder="-1001234567890" /></div>
+              <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+            </form>
+          </div>
+          <div class="card"><h2>Журнал событий</h2><div id="activityLogs" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text-sec);max-height:320px;overflow-y:auto;"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="bookingModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="bmFormStep">
+        <div class="modal-head"><h2 id="bmUnitTitle">Бронирование</h2><button type="button" class="close-btn" id="bmCloseBtn">×</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div class="field"><label>Дата начала</label><input id="bmStart" type="date" class="input" /></div>
+          <div class="field"><label>Дата окончания</label><input id="bmEnd" type="date" class="input" /></div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);font-weight:600;">Ближайшие 14 дней (красным — занято в БД):</div>
+        <div id="bmCalendarStrip" class="cal-strip"></div>
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Дополнительные опции:</div>
+        <div id="bmAddonsList"></div>
+        <div id="bmPriceBox" style="background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13.5px;"></div>
+        <div id="bmConflictErr" style="display:none;background:var(--red-soft);border:1px solid var(--red-border);color:var(--red);padding:10px 12px;border-radius:9px;font-size:13px;margin-bottom:10px;"></div>
+        <form id="bmForm">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+            <div class="field"><label>Ваше имя *</label><input id="bmName" class="input" required placeholder="Сергей" /></div>
+            <div class="field"><label>Телефон или Telegram *</label><input id="bmPhone" class="input" required placeholder="+7 (999) 123-45-67" /></div>
+          </div>
+          <div class="field" style="margin-bottom:14px;"><label>Пожелания по маршруту или времени (необязательно)</label><input id="bmComment" class="input" placeholder="Например: выход в 16:00" /></div>
+          <button type="submit" id="bmSubmitBtn" class="btn btn-primary" style="width:100%;">Забронировать слот</button>
+        </form>
+      </div>
+      <div id="bmSuccessStep" style="display:none;">
+        <div class="modal-head"><h2>Бронь создана: <span id="bmCreatedCode" style="color:var(--accent);"></span></h2><button type="button" class="close-btn" id="bmSuccessCloseBtn">×</button></div>
+        <p style="font-size:13.5px;color:var(--text-sec);">Слот заблокирован в шахматке, а в Telegram-чат менеджеров отправлено уведомление:</p>
+        <div class="tg-box"><div style="font-size:12px;font-weight:700;color:#1e3a5f;margin-bottom:8px;">Telegram • Уведомление менеджеру</div><div id="bmTgPreview" class="tg-bubble"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="goToCabinetAfterBook" class="btn btn-primary" style="flex:1;">Открыть в ЛК →</button>
+          <button type="button" id="goToCrmAfterBook" class="btn btn-dark" style="flex:1;">Посмотреть в CRM →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="crmDetailModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head"><h2 id="cdTitle">Бронь</h2><button type="button" class="close-btn" id="cdCloseBtn">×</button></div>
+      <div id="cdBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="presets.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
